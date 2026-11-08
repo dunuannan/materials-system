@@ -82,7 +82,7 @@ test('库存、退还与审批在隔离数据库中保持一致', async (t) => {
   const blockedOrigin = await fetch(base + '/api/auth/logout', { method: 'POST', headers: { cookie, origin: 'https://attacker.example' } });
   assert.equal(blockedOrigin.status, 403);
   const malformed = await fetch(base + '/api/auth/me', { headers: { cookie: 'mtoken=%' } });
-  assert.equal(malformed.status, 400);
+  assert.equal(malformed.status, 401);
   const me = await call('GET', '/api/auth/me');
   assert.equal(me.status, 200, '异常请求后服务仍可用');
   const flowSaved = await call('PUT', '/api/flows/purchase', { name: '两级审批', enabled: true, steps: [

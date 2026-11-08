@@ -13,6 +13,7 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 
 // 演示数据必须显式启用；生产环境通过环境变量初始化首个管理员。
 const auth = require('./lib/auth');
+const { mapRequestError } = require('./lib/util');
 const { db } = require('./lib/db');
 if (process.env.MATERIALS_DEMO === '1') {
   require('./lib/seed').seedIfEmpty();
@@ -125,7 +126,15 @@ const server = http.createServer(async (req, res) => {
         return;
       }
     }
-    req.user = auth.resolveRequest(req);
+    try {
+      req.user = auth.resolveRequest(req);
+    } catch (e) {
+      const mapped = mapRequestError(e);
+      res.writeHead(mapped.httpStatus, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: mapped.message }));
+      console.error('[api]', req.method, pathname, '->', mapped.httpStatus, mapped.message);
+      return;
+    }
     const isPublic = (req.method === 'POST' && pathname === '/api/auth/login');
     if (!isPublic) {
       if (!req.user) {
@@ -136,8 +145,9 @@ const server = http.createServer(async (req, res) => {
       }
       try { auth.enforce(req.user, req.method, pathname); }
       catch (e) {
-        res.writeHead(e.httpStatus || 403, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: false, error: e.message }));
+        const mapped = mapRequestError(e);
+        res.writeHead(mapped.httpStatus || 403, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: mapped.message }));
         return;
       }
     }
@@ -148,12 +158,13 @@ const server = http.createServer(async (req, res) => {
       try {
         await r.fn(req, res, m.groups || {}, searchParams);
       } catch (e) {
-        const code = e.httpStatus || 500;
+        const mapped = mapRequestError(e);
+        const code = mapped.httpStatus || 500;
         if (!res.headersSent) {
           res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
         }
-        res.end(JSON.stringify({ ok: false, error: code >= 500 ? '服务器内部错误' : e.message }));
-        console.error('[api]', req.method, pathname, '->', code, e.message);
+        res.end(JSON.stringify({ ok: false, error: code >= 500 && code !== 503 ? '服务器内部错误' : mapped.message }));
+        console.error('[api]', req.method, pathname, '->', code, mapped.message);
       }
       return;
     }
@@ -163,9 +174,14 @@ const server = http.createServer(async (req, res) => {
   }
   serveStatic(res, pathname);
   } catch (e) {
-    console.error('[request]', e.message);
-    if (!res.headersSent) res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-    if (!res.writableEnded) res.end(JSON.stringify({ ok: false, error: '请求无效' }));
+    const mapped = mapRequestError(e);
+    console.error('[request]', e && e.message ? e.message : mapped.message);
+    const code = mapped.httpStatus || 500;
+    if (!res.headersSent) res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+    if (!res.writableEnded) {
+      const msg = code === 503 ? mapped.message : (code < 500 ? mapped.message : '服务器内部错误');
+      res.end(JSON.stringify({ ok: false, error: msg }));
+    }
   }
 });
 

@@ -52,7 +52,7 @@
       }));
       const dlg = openDialog({
         title: '审批交接', width: 460,
-        body: h('div', {}, h('div', { class: 'notice' }, '把当前需要你处理的单据交给另一位用户。已经办结的记录不会改变。'),
+        body: h('div', {}, h('div', { class: 'notice' }, '把当前需要你处理的单据交给另一位有审批权限的用户。已经办结的记录不会改变。'),
           rowCtrl('接收人', fTo, true)),
         footer: [
           h('button', { class: 'btn', onclick: function () { dlg.close(); } }, '取消'),
