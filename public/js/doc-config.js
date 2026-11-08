@@ -4,9 +4,9 @@ window.ST_ORDER = ['approved', 'pending', 'draft', 'rejected', 'voided'];
 window.ST_LABEL = { approved: '已审核', pending: '待审核', draft: '临时保存', rejected: '已退回', voided: '已作废' };
 
 window.DOC_CFG = {
-  purchase: { title: '购置计划管理', listTitle: '采购单列表', newLabel: '采购申请', noLabel: '采购单号', applicantLabel: '申购人', unitLabel: '申购单位', dateLabel: '申购日期', showContact: true,
+  purchase: { title: '购置计划管理', listTitle: '采购单列表', newLabel: '采购申请', noLabel: '采购单号', applicantLabel: '申购人', unitLabel: '申购单位', dateLabel: '申购日期', showContact: true, showVendor: true,
     note: '业务须知：本业务发起耗材采购申请，填写申请单后，提交单据进行流程审批。' },
-  inbound: { title: '入库申请', listTitle: '入库单列表', newLabel: '入库申请', noLabel: '入库单号', applicantLabel: '录入人', unitLabel: '所属部门', dateLabel: '入库日期', showWarehouse: true,
+  inbound: { title: '入库申请', listTitle: '入库单列表', newLabel: '入库申请', noLabel: '入库单号', applicantLabel: '录入人', unitLabel: '所属部门', dateLabel: '入库日期', showWarehouse: true, showVendor: true,
     note: '业务须知：购置的耗材进行入库，可以提取【购置计划管理】的单子进行入库，也可以直接填写进行入库。' },
   lend: { title: '领用申请', listTitle: '领用单列表', newLabel: '领用申请', noLabel: '领用单号', applicantLabel: '领用人', unitLabel: '使用单位', dateLabel: '申请日期', timeLabel: '领用时间',
     note: '业务须知：填写领用申请后提交审批。申请日期是填单日期，领用时间是实际领出时间。' },

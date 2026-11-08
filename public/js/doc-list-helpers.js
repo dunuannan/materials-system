@@ -38,6 +38,7 @@
       ['联系方式', d.contact || '-'], [c.dateLabel, d.doc_date || '-']
     ];
     if (c.showWarehouse) info.push(['所属仓库', d.warehouse_name || '-']);
+    if (c.showVendor) info.push(['销售商', d.vendor_name || '-']);
     if (c.timeLabel) info.push([c.timeLabel, d.act_time || '-']);
     if (d.type === 'borrow') info.push(['应还日期', d.due_date || '-']);
     const sources = [];

@@ -42,6 +42,7 @@
       if (c.showContact) columns.push({ label: '联系方式', key: 'contact', width: 108 });
       columns.push({ label: c.unitLabel, key: 'dept', width: 108 });
       if (c.showWarehouse) columns.push({ label: '所属仓库', key: 'warehouse_name', width: 118 });
+      if (c.showVendor) columns.push({ label: '销售商', key: 'vendor_name', width: 118 });
       columns.push({ label: '归属部门', key: 'creator_dept_name', width: 96 });
       columns.push({ label: c.dateLabel, key: 'doc_date', width: 96 });
       if (c.timeLabel) columns.push({ label: c.timeLabel, key: 'act_time', width: 148 });

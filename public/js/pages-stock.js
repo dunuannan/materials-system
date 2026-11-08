@@ -108,25 +108,71 @@
     const card = h('div', { class: 'page-card' });
     view.appendChild(card);
     card.appendChild(h('div', { class: 'card-title' }, '库存信息预警'));
-    card.appendChild(h('div', { class: 'notice notice-warn' }, '当前库存高于上限，或低于下限的物品。'));
-    const tbl = makeTable({
-      columns: [
-        { label: '行号', width: 52, render: function (r, i) { return i; } },
-        { label: '物品编号', key: 'code', width: 90 },
-        { label: '物品分类', key: 'category_name', width: 100 },
-        { label: '物品名称', key: 'name', width: 140 },
-        { label: '单位', key: 'unit', width: 56 },
-        { label: '当前库存', key: 'total', cls: 'num', width: 90 },
-        { label: '上限', key: 'upper', cls: 'num', width: 70 },
-        { label: '下限', key: 'lower', cls: 'num', width: 70 },
-        { label: '预警级别', width: 100, render: function (r) {
-          return r.level === 'upper' ? h('span', { class: 'tag tag-red' }, '超出上限')
-            : h('span', { class: 'tag tag-orange' }, '低于下限');
-        } }
-      ],
-      fetch: function () { return apiGet('/api/stock/warnings'); }
-    });
-    card.appendChild(tbl.el);
-    await tbl.refresh();
+    const tabs = h('div', { class: 'tabs' });
+    const body = h('div');
+    card.appendChild(tabs);
+    card.appendChild(body);
+    let cur = 'limits';
+    let tbl = null;
+    const daysInput = h('input', { class: 'input', type: 'number', min: '0', value: '30', style: 'width:88px;' });
+    function paintTabs() {
+      tabs.replaceChildren(
+        h('span', { class: 'tab' + (cur === 'limits' ? ' active' : ''), onclick: function () { cur = 'limits'; render(); } }, '上下限'),
+        h('span', { class: 'tab' + (cur === 'expiring' ? ' active' : ''), onclick: function () { cur = 'expiring'; render(); } }, '近效期')
+      );
+    }
+    async function render() {
+      paintTabs();
+      body.replaceChildren();
+      if (cur === 'limits') {
+        body.appendChild(h('div', { class: 'notice notice-warn' }, '当前库存高于上限，或低于下限的物品。'));
+        tbl = makeTable({
+          columns: [
+            { label: '行号', width: 52, render: function (r, i) { return i; } },
+            { label: '物品编号', key: 'code', width: 90 },
+            { label: '物品分类', key: 'category_name', width: 100 },
+            { label: '物品名称', key: 'name', width: 140 },
+            { label: '单位', key: 'unit', width: 56 },
+            { label: '当前库存', key: 'total', cls: 'num', width: 90 },
+            { label: '上限', key: 'upper', cls: 'num', width: 70 },
+            { label: '下限', key: 'lower', cls: 'num', width: 70 },
+            { label: '预警级别', width: 100, render: function (r) {
+              return r.level === 'upper' ? h('span', { class: 'tag tag-red' }, '超出上限')
+                : h('span', { class: 'tag tag-orange' }, '低于下限');
+            } }
+          ],
+          fetch: function () { return apiGet('/api/stock/warnings'); }
+        });
+      } else {
+        body.appendChild(h('div', { class: 'notice notice-warn' }, '按生产日期和保质期计算到期日；已过期和即将到期的库存批次会显示在这里。'));
+        body.appendChild(h('div', { class: 'search-bar' },
+          h('div', { class: 'search-item' }, h('span', { class: 's-label' }, '近效天数:'), daysInput),
+          h('button', { class: 'btn btn-primary', onclick: function () { tbl.refresh(); } }, '查询')));
+        tbl = makeTable({
+          columns: [
+            { label: '行号', width: 52, render: function (r, i) { return i; } },
+            { label: '入库单号', key: 'entry_doc_no', width: 120 },
+            { label: '所属仓库', key: 'warehouse_name', width: 110 },
+            { label: '资产编号', key: 'asset_no', width: 140 },
+            { label: '物品名称', key: 'item_name', width: 130 },
+            { label: '数量', key: 'qty', cls: 'num', width: 70 },
+            { label: '生产日期', key: 'product_date', width: 100 },
+            { label: '保质期(天)', key: 'shelf_life', cls: 'num', width: 90 },
+            { label: '到期日', key: 'expire_date', width: 100 },
+            { label: '状态', width: 90, render: function (r) {
+              return r.expired ? h('span', { class: 'tag tag-red' }, '已过期')
+                : h('span', { class: 'tag tag-orange' }, '近效期');
+            } }
+          ],
+          fetch: function () {
+            const days = Math.max(0, Number.parseInt(daysInput.value, 10) || 30);
+            return apiGet('/api/stock/expiring?withinDays=' + days);
+          }
+        });
+      }
+      body.appendChild(tbl.el);
+      await tbl.refresh();
+    }
+    await render();
   };
 })();

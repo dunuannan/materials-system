@@ -38,7 +38,7 @@
   const TABS = [
     { key: 'inbound', label: '入库', cols: function () {
       return [{ label: '入库单号', key: 'doc_no', width: 130 }, { label: '入库仓库', key: 'warehouse_name', width: 110 },
-        { label: '归属部门', key: 'dept', width: 100 }]
+        { label: '销售商', key: 'vendor_name', width: 110 }, { label: '归属部门', key: 'dept', width: 100 }]
         .concat([{ label: '物品名称', key: 'item_name', width: 130 }, { label: '规格', key: 'spec' }, { label: '单位', key: 'unit', width: 52 },
           { label: '数量', key: 'qty', cls: 'num', width: 70 },
           { label: '单价', cls: 'num', width: 80, render: function (r) { return money(r.unit_price); } },

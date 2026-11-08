@@ -13,7 +13,7 @@
         applicant: (me && (me.display_name || me.username)) || '',
         creator_dept_name: (me && me.dept && me.dept !== '-') ? me.dept : '未分配部门',
         contact: '', doc_date: todayStr(), remark: '', act_time: '', due_date: '',
-        warehouse_id: null, total_qty: 0, total_amount: 0, created_by: me && me.id };
+        warehouse_id: null, vendor_id: null, total_qty: 0, total_amount: 0, created_by: me && me.id };
       items = [];
       data = { flow: null };
     } else {
@@ -55,17 +55,25 @@
     view.appendChild(h('div', { class: 'page-card' }, stepBar));
 
     const warehouses = type === 'inbound' ? await apiGet('/api/warehouses') : [];
+    const vendors = (type === 'purchase' || type === 'inbound') ? await apiGet('/api/vendors') : [];
     const fApplicant = formField({ label: hd.applicant, value: doc.applicant || (me && (me.display_name || me.username)) || '' });
     const fDept = formField({ label: hd.dept, value: doc.creator_dept_name || '未分配部门' });
     fDept.input.readOnly = true;
     fDept.input.disabled = true;
     const fContact = formField({ label: '联系方式', value: doc.contact || '' });
     const fDate = formField({ label: hd.date || '申请日期', type: 'date', value: doc.doc_date || todayStr() });
-    let fWh = null, fActTime = null, fDue = null;
+    let fWh = null, fVendor = null, fActTime = null, fDue = null;
     if (type === 'inbound') {
       fWh = formField({ label: '所属仓库', type: 'warehouse', required: true, placeholder: '请选择所属仓库',
         options: warehouses.map(function (w) { return { value: String(w.id), label: w.code + ' - ' + w.name }; }),
         value: doc.warehouse_id ? String(doc.warehouse_id) : '' });
+    }
+    if (type === 'purchase' || type === 'inbound') {
+      fVendor = formField({ label: '销售商', type: 'select', placeholder: '未指定',
+        options: vendors.map(function (v) {
+          return { value: String(v.id), label: v.code + ' - ' + v.name };
+        }),
+        value: doc.vendor_id ? String(doc.vendor_id) : '' });
     }
     if (EDITOR_TIME_LABEL[type]) {
       fActTime = formField({ label: EDITOR_TIME_LABEL[type], type: 'datetime-local',
@@ -75,6 +83,7 @@
     const fRemark = formField({ label: '备注', type: 'textarea', value: doc.remark || '' });
     const headFields = [fApplicant, fDept, fContact, fDate];
     if (fWh) headFields.push(fWh);
+    if (fVendor) headFields.push(fVendor);
     if (fActTime) headFields.push(fActTime);
     if (fDue) headFields.push(fDue);
     headFields.push(fRemark);
@@ -87,6 +96,7 @@
       const b = { applicant: fApplicant.getValue(), contact: fContact.getValue(),
         doc_date: fDate.getValue(), remark: fRemark.getValue() };
       if (fWh) b.warehouse_id = fWh.getValue();
+      if (fVendor) b.vendor_id = fVendor.getValue() || null;
       if (fActTime) b.act_time = fActTime.getValue().replace('T', ' ');
       if (fDue) b.due_date = fDue.getValue();
       return b;
